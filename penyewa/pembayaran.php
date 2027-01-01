@@ -58,6 +58,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     $err='Tagihan tidak ditemukan atau sedang diproses.';
                 } else {
                     $msg='Konfirmasi pembayaran berhasil dikirim. Pemilik akan memeriksanya.';
+                    $ownerQ=$pdo->query("SELECT id FROM users WHERE role='owner' AND status='active' ORDER BY id LIMIT 1");
+                    $ownerId=(int)$ownerQ->fetchColumn();
+                    if($ownerId){
+                        create_notification($pdo,$ownerId,'Pembayaran menunggu verifikasi','Penyewa mengirim konfirmasi pembayaran untuk tagihan. Silakan periksa bukti dan status pembayaran.','pemilik/pembayaran.php');
+                    }
+                    create_notification($pdo,(int)$_SESSION['user_id'],'Konfirmasi pembayaran terkirim','Pembayaran kamu telah dikirim dan sedang menunggu pemeriksaan pemilik.','penyewa/pembayaran.php');
                 }
             }
         }
