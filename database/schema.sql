@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS rentals (
 CREATE TABLE IF NOT EXISTS payments (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  rental_id BIGINT UNSIGNED NOT NULL,
- billing_month DATE NOT NULL,
+ billing_month DATE NOT NULL COMMENT 'Tanggal awal periode tagihan 6 bulan',
+ billing_end DATE DEFAULT NULL COMMENT 'Tanggal akhir periode tagihan',
  amount DECIMAL(12,2) NOT NULL,
  payment_method ENUM('cash','bank_transfer') NOT NULL,
  payment_status ENUM('unpaid','pending','paid','rejected') NOT NULL DEFAULT 'unpaid',
