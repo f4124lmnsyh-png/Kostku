@@ -38,6 +38,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $q->execute([$status,$tenantId]);
                 $msg='Status akun penyewa diperbarui.';
             }
+        } elseif ($action==='contract_dates') {
+            $rentalId=(int)($_POST['rental_id'] ?? 0);
+            $startDate=(string)($_POST['start_date'] ?? '');
+            $endDate=trim((string)($_POST['end_date'] ?? ''));
+            $startObj=DateTimeImmutable::createFromFormat('!Y-m-d',$startDate);
+            $endObj=$endDate!=='' ? DateTimeImmutable::createFromFormat('!Y-m-d',$endDate) : null;
+            if ($rentalId<1 || !$startObj || $startObj->format('Y-m-d')!==$startDate || ($endDate!=='' && (!$endObj || $endObj->format('Y-m-d')!==$endDate || $endObj<$startObj))) {
+                $err='Tanggal kontrak tidak valid. Tanggal akhir harus sama atau setelah tanggal mulai.';
+            } else {
+                try {
+                    $q=$pdo->prepare("UPDATE rentals SET start_date=?,end_date=? WHERE id=? AND tenant_id=? AND status='active'");
+                    $q->execute([$startDate,$endDate!==''?$endDate:null,$rentalId,$tenantId]);
+                    $msg=$q->rowCount() ? 'Tanggal kontrak berhasil diperbarui.' : 'Tidak ada perubahan atau kontrak aktif tidak ditemukan.';
+                } catch (PDOException $e) {
+                    $err='Tanggal kontrak gagal diperbarui.';
+                }
+            }
         } elseif ($action==='end_rental') {
             $rentalId=(int)($_POST['rental_id'] ?? 0);
             if ($rentalId<1) {
@@ -159,6 +176,14 @@ function tenantRupiah($amount): string { return 'Rp '.number_format((float)$amou
     <button class="side-logout" type="submit"><?=$t['account_status']==='active'?'Nonaktifkan akun':'Aktifkan akun'?></button>
    </form>
    <?php if($t['rental_status']==='active'):?>
+   <details style="margin-top:8px;min-width:190px"><summary style="cursor:pointer;color:#c4b5fd;font-size:11px">Atur masa kontrak</summary>
+    <form method="post" class="panel-form" style="gap:8px;margin:8px 0">
+     <input type="hidden" name="csrf_token" value="<?=e(csrf_token())?>"><input type="hidden" name="action" value="contract_dates"><input type="hidden" name="tenant_id" value="<?=$t['tenant_id']?>"><input type="hidden" name="rental_id" value="<?=$t['rental_id']?>">
+     <label style="font-size:11px">Tanggal mulai<input type="date" name="start_date" required value="<?=e($t['start_date'])?>"></label>
+     <label style="font-size:11px">Tanggal akhir (kosong = tanpa batas)<input type="date" name="end_date" value="<?=e($t['end_date']??'')?>"></label>
+     <button class="side-logout" type="submit">Simpan masa kontrak</button>
+    </form>
+   </details>
    <form method="post" style="display:inline-flex;margin:5px 0" onsubmit="return confirm('Akhiri kontrak penyewa ini? Kamar akan menjadi tersedia.')">
     <input type="hidden" name="csrf_token" value="<?=e(csrf_token())?>"><input type="hidden" name="action" value="end_rental"><input type="hidden" name="tenant_id" value="<?=$t['tenant_id']?>"><input type="hidden" name="rental_id" value="<?=$t['rental_id']?>">
     <button class="side-logout" type="submit">Akhiri sewa</button>
@@ -170,7 +195,7 @@ function tenantRupiah($amount): string { return 'Rp '.number_format((float)$amou
  </tbody></table>
  </div>
  <?php if(!$tenants):?><p class="empty-note">Belum ada data penyewa untuk filter ini.</p><?php endif;?>
- <p class="empty-note">Mengakhiri kontrak tidak menghapus akun atau riwayat tagihan. Akun penyewa dapat dinonaktifkan secara terpisah.</p>
+ <p class="empty-note">Perubahan tanggal kontrak tidak menghapus riwayat pembayaran. Kosongkan tanggal akhir jika masa sewa belum ditentukan. Mengakhiri kontrak secara langsung akan menandai kamar tersedia.</p>
 </section>
 </main>
 </body></html>
