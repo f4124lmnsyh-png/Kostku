@@ -45,3 +45,14 @@ Login sebagai pemilik, buka menu **Pengaturan rekening**, lalu isi nama bank, no
 
 ## Keamanan
 Gunakan HTTPS dan kredensial database khusus pada server produksi. Backup database berkala. Folder bukti transfer dilindungi dari eksekusi skrip melalui `.htaccess`. Jangan unggah kredensial atau kata sandi.
+
+
+## Keamanan dan backup database
+- Sesi menggunakan strict mode, cookie HttpOnly dan SameSite=Lax; header keamanan dasar dikirim pada respons.
+- Halaman dashboard dibatasi berdasarkan peran dan formulir yang memakai CSRF token diverifikasi di server.
+- Folder bukti transfer tidak mengizinkan eksekusi file skrip dan directory listing dinonaktifkan.
+- Pemilik dapat membuka menu **Backup database** untuk membuat dan mengunduh backup SQL, atau memulihkan database dari backup KostKu.
+- Sebelum pemulihan, sistem membuat backup kondisi database saat itu. File pemulihan maksimal 20 MB dan harus berasal dari format backup KostKu.
+- Folder backup default berada di luar direktori publik, yaitu `C:\xampp\htdocs\kostku-backups` pada instalasi XAMPP. Atur lokasi alternatif melalui environment variable `KOSTKU_BACKUP_DIR`.
+- Simpan salinan backup secara berkala di media lain. Gunakan HTTPS dan akun database dengan hak akses minimum pada server produksi.
+
