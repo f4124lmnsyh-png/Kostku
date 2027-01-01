@@ -25,6 +25,7 @@ Aplikasi manajemen untuk **satu lokasi kost khusus putri** dengan sistem pembaya
 - Tagihan otomatis per enam bulan dengan nominal harga bulanan × 6.
 - Pembayaran tunai atau transfer bank, unggah bukti transfer, dan verifikasi oleh pemilik.
 - Pengaturan rekening bank dan nomor kontak melalui dashboard pemilik.
+- Laporan keuangan dengan filter bulanan/tahunan, ringkasan uang masuk dan tagihan belum lunas, serta cetak atau simpan sebagai PDF melalui browser.
 - Upload bukti dibatasi JPG/PNG/WEBP maksimal 2 MB dengan nama file acak.
 
 ## Pengaturan otomatis tagihan
