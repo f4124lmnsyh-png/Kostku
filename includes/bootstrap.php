@@ -19,6 +19,12 @@ function verify_csrf(?string $token): bool {
     return is_string($token) && isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
 }
 
+function create_notification(PDO $pdo, int $userId, string $title, string $message, ?string $link = null): void {
+    if ($userId < 1) return;
+    $q = $pdo->prepare('INSERT INTO notifications(user_id,title,message,link) VALUES(?,?,?,?)');
+    $q->execute([$userId, mb_substr($title, 0, 160), mb_substr($message, 0, 500), $link]);
+}
+
 function require_role(string $role): void {
     if (empty($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== $role) {
         $script = $_SERVER['SCRIPT_NAME'] ?? '';
