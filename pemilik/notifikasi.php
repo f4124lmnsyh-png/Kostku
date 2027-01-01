@@ -20,7 +20,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 }
 $q=$pdo->prepare('SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100');
 $q->execute([$userId]);$items=$q->fetchAll(PDO::FETCH_ASSOC);
-$unread=(int)$pdo->prepare('SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0')->execute([$userId]);
 $countQ=$pdo->prepare('SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0');$countQ->execute([$userId]);$unread=(int)$countQ->fetchColumn();
 $back='index.php';
 ?>
