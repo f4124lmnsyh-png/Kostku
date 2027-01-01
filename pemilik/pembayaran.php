@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/../includes/bootstrap.php';
+require_once __DIR__.'/../includes/whatsapp.php';
 require_role('owner');
 $msg='';$err='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
@@ -9,8 +10,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $id=(int)($_POST['id']??0);
         $status=$_POST['status']??'';
         if(($_POST['action']??'')==='verify' && in_array($status,['paid','rejected'],true)) {
+            $info=$pdo->prepare('SELECT u.name,u.phone,rm.room_number,p.amount FROM payments p JOIN rentals r ON r.id=p.rental_id JOIN users u ON u.id=r.tenant_id JOIN rooms rm ON rm.id=r.room_id WHERE p.id=?');
+            $info->execute([$id]);$paymentInfo=$info->fetch();
             $q=$pdo->prepare("UPDATE payments SET payment_status=?,paid_at=CASE WHEN ?='paid' THEN NOW() ELSE NULL END WHERE id=? AND payment_status IN ('pending','unpaid','rejected')");
             $q->execute([$status,$status,$id]);
+            if($q->rowCount() && $paymentInfo){kostkuWhatsAppSend($pdo,$paymentInfo['phone'],'tenant_payment_status',[$paymentInfo['name'],$paymentInfo['room_number'],number_format((float)$paymentInfo['amount'],0,',','.'),$status==='paid'?'Lunas':'Ditolak'],'payment_status_changed');}
             $msg=$q->rowCount()?'Status pembayaran diperbarui.':'Tagihan tidak ditemukan atau statusnya sudah berubah.';
         }
     }
