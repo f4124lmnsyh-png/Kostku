@@ -18,3 +18,11 @@ function csrf_token(): string {
 function verify_csrf(?string $token): bool {
     return is_string($token) && isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
 }
+
+function require_role(string $role): void {
+    if (empty($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== $role) {
+        $script = $_SERVER['SCRIPT_NAME'] ?? '';
+        header('Location: ' . ((str_contains($script, '/pemilik/') || str_contains($script, '/penyewa/')) ? '../login.php' : 'login.php'));
+        exit;
+    }
+}
