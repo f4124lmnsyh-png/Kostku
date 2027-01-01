@@ -5,7 +5,6 @@
  * C:\\xampp\\php\\php.exe C:\\xampp\\htdocs\\kostku\\scripts\\generate-bills.php
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
-require_once __DIR__ . '/../includes/whatsapp.php';
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -26,7 +25,7 @@ function kostkuAddMonthsClamped(DateTimeImmutable $date, int $months): DateTimeI
 
 $today = new DateTimeImmutable('today');
 $rentals = $pdo->query(
-    "SELECT r.id, r.start_date, r.end_date, r.monthly_price, u.name AS tenant_name, u.phone AS tenant_phone, rm.room_number
+    "SELECT r.id, r.start_date, r.end_date, r.monthly_price, rm.room_number
      FROM rentals r JOIN users u ON u.id=r.tenant_id JOIN rooms rm ON rm.id=r.room_id
      WHERE r.status = 'active' AND r.start_date <= CURDATE()
      ORDER BY r.id"
@@ -62,16 +61,7 @@ foreach ($rentals as $rental) {
             $periodEnd->format('Y-m-d'),
             number_format($amount, 2, '.', '')
         ]);
-        $wasCreated=$insert->rowCount();
-        $created += $wasCreated;
-        if($wasCreated){
-            kostkuWhatsAppSend($pdo,$rental['tenant_phone'],'tenant_bill_created',[
-                $rental['tenant_name'],
-                $rental['room_number'],
-                $periodStart->format('d/m/Y').' - '.$periodEnd->format('d/m/Y'),
-                number_format($amount,0,',','.')
-            ],'six_month_bill_created');
-        }
+        $created += $insert->rowCount();
         $checked++;
         $periodIndex++;
 
