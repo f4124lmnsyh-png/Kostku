@@ -56,3 +56,13 @@ Gunakan HTTPS dan kredensial database khusus pada server produksi. Backup databa
 - Folder backup default berada di luar direktori publik, yaitu `C:\xampp\htdocs\kostku-backups` pada instalasi XAMPP. Atur lokasi alternatif melalui environment variable `KOSTKU_BACKUP_DIR`.
 - Simpan salinan backup secara berkala di media lain. Gunakan HTTPS dan akun database dengan hak akses minimum pada server produksi.
 
+
+
+## Penyempurnaan tampilan dan responsivitas
+- Navigasi halaman publik pada ponsel dapat digulir secara horizontal sehingga tautan Tentang, Pilihan Kamar, Login, dan Ajukan Sewa tetap dapat diakses.
+- Navigasi dashboard pemilik menjadi bar menu horizontal yang tetap terlihat saat halaman digulir pada layar kecil.
+- Kartu statistik menyesuaikan lebar layar; tabel memiliki area gulir horizontal agar kolom tidak terpotong.
+- Formulir dan tombol memiliki ukuran sentuh yang lebih nyaman, serta indikator fokus keyboard yang lebih jelas.
+- Tata letak halaman penyewa, kartu kamar, formulir, dan area header dirapikan untuk ponsel dan tablet.
+- Preferensi reduced motion dihormati untuk membantu pengguna yang membatasi animasi.
+- Identitas visual navy, ungu, dan cyan tetap dipertahankan.
