@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
-require_once __DIR__ . '/includes/whatsapp.php';
 
 $settings = [];
 foreach ($pdo->query('SELECT setting_key, setting_value FROM settings')->fetchAll() as $row) {
@@ -32,14 +31,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($error === '') {
                 $q=$pdo->prepare('INSERT INTO rental_applications(applicant_name,email,phone,room_id,planned_move_in,message) VALUES(?,?,?,?,?,?)');
                 $q->execute([$name,$email,$phone,$roomId ?: null,$dateValue,$message ?: null]);
-                $ownerPhoneQuery=$pdo->prepare("SELECT setting_value FROM settings WHERE setting_key='contact_phone'");
-                $ownerPhoneQuery->execute();
-                $ownerPhone=(string)($ownerPhoneQuery->fetchColumn()?:'');
-                if($ownerPhone!==''){
-                    $roomLabel='Belum dipilih';
-                    if($roomId){$roomQuery=$pdo->prepare('SELECT room_number FROM rooms WHERE id=?');$roomQuery->execute([$roomId]);$roomLabel=(string)($roomQuery->fetchColumn()?:$roomLabel);}
-                    kostkuWhatsAppSend($pdo,$ownerPhone,'owner_new_application',[$name,$phone,$roomLabel,$dateValue?:'Belum ditentukan'],'new_application');
-                }
                 $success='Pengajuan berhasil dikirim. Pemilik kost akan menghubungi Anda.';
                 $_POST=[];
             }
