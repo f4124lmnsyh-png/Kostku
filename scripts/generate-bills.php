@@ -1,0 +1,75 @@
+<?php
+/**
+ * Membuat tagihan sewa enam bulanan secara idempoten.
+ * Jalankan melalui Task Scheduler Windows setiap hari:
+ * C:\\xampp\\php\\php.exe C:\\xampp\\htdocs\\kostku\\scripts\\generate-bills.php
+ */
+require_once __DIR__ . '/../includes/bootstrap.php';
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("Akses hanya melalui Command Prompt.\\n");
+}
+
+function kostkuAddMonthsClamped(DateTimeImmutable $date, int $months): DateTimeImmutable
+{
+    $day = (int)$date->format('d');
+    $targetMonth = $date->modify('first day of this month')->modify(($months >= 0 ? '+' : '') . $months . ' months');
+    $lastDay = (int)$targetMonth->format('t');
+    return $targetMonth->setDate(
+        (int)$targetMonth->format('Y'),
+        (int)$targetMonth->format('m'),
+        min($day, $lastDay)
+    );
+}
+
+$today = new DateTimeImmutable('today');
+$rentals = $pdo->query(
+    "SELECT id, start_date, end_date, monthly_price
+     FROM rentals
+     WHERE status = 'active' AND start_date <= CURDATE()
+     ORDER BY id"
+)->fetchAll(PDO::FETCH_ASSOC);
+
+$insert = $pdo->prepare(
+    "INSERT IGNORE INTO payments
+     (rental_id, billing_month, billing_end, amount, payment_method, payment_status)
+     VALUES (?, ?, ?, ?, 'cash', 'unpaid')"
+);
+
+$created = 0;
+$checked = 0;
+
+foreach ($rentals as $rental) {
+    $start = new DateTimeImmutable($rental['start_date']);
+    $contractEnd = !empty($rental['end_date']) ? new DateTimeImmutable($rental['end_date']) : null;
+    $periodIndex = 0;
+
+    while (true) {
+        $periodStart = kostkuAddMonthsClamped($start, $periodIndex * 6);
+        if ($periodStart > $today || ($contractEnd && $periodStart > $contractEnd)) {
+            break;
+        }
+
+        $nextPeriodStart = kostkuAddMonthsClamped($start, ($periodIndex + 1) * 6);
+        $periodEnd = $nextPeriodStart->modify('-1 day');
+        $amount = (float)$rental['monthly_price'] * 6;
+
+        $insert->execute([
+            (int)$rental['id'],
+            $periodStart->format('Y-m-d'),
+            $periodEnd->format('Y-m-d'),
+            number_format($amount, 2, '.', '')
+        ]);
+        $created += $insert->rowCount();
+        $checked++;
+        $periodIndex++;
+
+        // Pengaman jika ada data kontrak dengan tanggal yang tidak wajar.
+        if ($periodIndex > 600) {
+            throw new RuntimeException('Periode kontrak terlalu panjang untuk diproses.');
+        }
+    }
+}
+
+echo "Pemeriksaan selesai. Periode diperiksa: {$checked}. Tagihan baru dibuat: {$created}.\\n";
