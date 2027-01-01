@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS notifications (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL,
+ title VARCHAR(160) NOT NULL,
+ message VARCHAR(500) NOT NULL,
+ link VARCHAR(255) DEFAULT NULL,
+ is_read TINYINT(1) NOT NULL DEFAULT 0,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_notification_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ INDEX idx_notification_user_read(user_id,is_read,created_at)
+) ENGINE=InnoDB;
