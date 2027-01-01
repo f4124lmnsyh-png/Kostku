@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $moveIn = trim((string)($_POST['planned_move_in'] ?? ''));
         $message = trim((string)($_POST['message'] ?? ''));
         if ($name === '' || mb_strlen($name)>120 || !filter_var($email,FILTER_VALIDATE_EMAIL) || mb_strlen($email)>160 || $phone==='' || mb_strlen($phone)>25) {
-            $error = 'Mohon isi nama, email, dan nomor WhatsApp dengan benar.';
+            $error = 'Mohon isi nama, email, dan nomor telepon dengan benar.';
         } elseif ($roomId && !in_array((string)$roomId, array_map('strval',array_column($rooms,'id')), true)) {
             $error = 'Kamar yang dipilih tidak tersedia.';
         } else {
@@ -60,7 +60,7 @@ $address=$settings['address'] ?? 'Alamat dapat ditambahkan oleh pemilik.';
 <form class="form" method="post" action="#ajukan"><span class="kicker">FORMULIR PENYEWAAN</span><h3>Ajukan kamar pilihanmu</h3><p>Kolom bertanda * wajib diisi.</p><?php if($success):?><div class="alert success"><?=e($success)?></div><?php endif;?><?php if($error):?><div class="alert error"><?=e($error)?></div><?php endif;?>
 <input type="hidden" name="csrf_token" value="<?=e(csrf_token())?>">
 <label>Nama lengkap *<input required maxlength="120" name="applicant_name" placeholder="Nama sesuai identitas" value="<?=e($_POST['applicant_name']??'')?>"></label>
-<div class="form-row"><label>Email *<input required type="email" maxlength="160" name="email" placeholder="nama@email.com" value="<?=e($_POST['email']??'')?>"></label><label>Nomor WhatsApp *<input required maxlength="25" name="phone" placeholder="08xxxxxxxxxx" value="<?=e($_POST['phone']??'')?>"></label></div>
+<div class="form-row"><label>Email *<input required type="email" maxlength="160" name="email" placeholder="nama@email.com" value="<?=e($_POST['email']??'')?>"></label><label>Nomor telepon *<input required maxlength="25" name="phone" placeholder="08xxxxxxxxxx" value="<?=e($_POST['phone']??'')?>"></label></div>
 <div class="form-row"><label>Pilihan kamar<select name="room_id"><option value="">Belum menentukan</option><?php foreach($rooms as $room):?><option value="<?=$room['id']?>">Kamar <?=e($room['room_number'])?> — Rp <?=number_format((float)$room['monthly_price'],0,',','.')?>/bulan</option><?php endforeach;?></select></label><label>Rencana masuk<input type="date" name="planned_move_in" value="<?=e($_POST['planned_move_in']??'')?>"></label></div>
 <label>Pesan tambahan<textarea name="message" rows="3" maxlength="1000" placeholder="Pertanyaan atau kebutuhanmu..."><?=e($_POST['message']??'')?></textarea></label><button class="button submit" type="submit">Kirim Pengajuan ↗</button><small class="privacy">Data hanya digunakan untuk menindaklanjuti pengajuan sewa KostKu.</small></form></section>
 </main><footer><a class="brand" href="#"><b>K</b><span><?=e($houseName)?><small>YOUR COMFORT SPACE</small></span></a><span>© <?=date('Y')?> KostKu. Hunian nyaman khusus putri.</span><a href="#">Kembali ke atas ↑</a></footer><script src="assets/js/app.js"></script></body></html>
