@@ -66,3 +66,10 @@ Gunakan HTTPS dan kredensial database khusus pada server produksi. Backup databa
 - Tata letak halaman penyewa, kartu kamar, formulir, dan area header dirapikan untuk ponsel dan tablet.
 - Preferensi reduced motion dihormati untuk membantu pengguna yang membatasi animasi.
 - Identitas visual navy, ungu, dan cyan tetap dipertahankan.
+
+
+## Pemeriksaan kesiapan sistem
+- Pemilik dapat membuka menu **Kesiapan sistem** pada dashboard untuk memeriksa struktur tabel/kolom, akun pemilik aktif, konsistensi status kamar dan kontrak, data tagihan, serta izin folder upload dan backup.
+- Pemeriksaan kesiapan bersifat baca-saja dan tidak menjalankan generator tagihan atau mengubah data.
+- Pemeriksaan otomatis tidak menggantikan pengujian browser, Apache, MySQL, maupun Windows Task Scheduler.
+- Checklist pengujian penerimaan setelah instalasi XAMPP tersedia di `docs/FINAL-QA-CHECKLIST.md`.
