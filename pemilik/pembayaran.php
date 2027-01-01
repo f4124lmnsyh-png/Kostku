@@ -11,7 +11,19 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         if(($_POST['action']??'')==='verify' && in_array($status,['paid','rejected'],true)) {
             $q=$pdo->prepare("UPDATE payments SET payment_status=?,paid_at=CASE WHEN ?='paid' THEN NOW() ELSE NULL END WHERE id=? AND payment_status IN ('pending','unpaid','rejected')");
             $q->execute([$status,$status,$id]);
-            $msg=$q->rowCount()?'Status pembayaran diperbarui.':'Tagihan tidak ditemukan atau statusnya sudah berubah.';
+            $changed=$q->rowCount();
+            $msg=$changed?'Status pembayaran diperbarui.':'Tagihan tidak ditemukan atau statusnya sudah berubah.';
+            if($changed){
+                $tenantQ=$pdo->prepare('SELECT r.tenant_id,p.amount,rm.room_number FROM payments p JOIN rentals r ON r.id=p.rental_id JOIN rooms rm ON rm.id=r.room_id WHERE p.id=?');
+                $tenantQ->execute([$id]);$tenant=$tenantQ->fetch(PDO::FETCH_ASSOC);
+                if($tenant){
+                    $title=$status==='paid'?'Pembayaran berhasil diverifikasi':'Pembayaran perlu diperbaiki';
+                    $body=$status==='paid'
+                        ? 'Pembayaran tagihan kamar '.$tenant['room_number'].' sebesar Rp '.number_format((float)$tenant['amount'],0,',','.').' telah dinyatakan lunas.'
+                        : 'Pembayaran untuk kamar '.$tenant['room_number'].' ditolak. Silakan periksa kembali metode atau bukti pembayaran dan kirim ulang.';
+                    create_notification($pdo,(int)$tenant['tenant_id'],$title,$body,'penyewa/pembayaran.php');
+                }
+            }
         }
     }
 }
