@@ -21,7 +21,9 @@ Aplikasi manajemen untuk **satu lokasi kost khusus putri** dengan sistem pembaya
 ## Fitur
 - Halaman publik kost khusus putri, informasi kamar dan pengajuan sewa.
 - Login terpisah berbasis peran, dashboard pemilik dan penyewa.
-- Manajemen kamar dan pengajuan sewa, aktivasi kontrak.
+- Manajemen kamar, pengajuan sewa, aktivasi penyewa, dan pengelolaan kontrak (tanggal mulai/akhir, perpanjangan, serta riwayat kontrak).
+- Penutupan kontrak otomatis setelah tanggal akhir terlewati melalui tugas harian, sekaligus mengubah kamar menjadi tersedia.
+- Tagihan enam bulanan hanya dibuat untuk periode penuh yang masih tercakup dalam masa kontrak.
 - Tagihan otomatis per enam bulan dengan nominal harga bulanan × 6.
 - Pembayaran tunai atau transfer bank, unggah bukti transfer, dan verifikasi oleh pemilik.
 - Pengaturan rekening bank dan nomor kontak melalui dashboard pemilik.
