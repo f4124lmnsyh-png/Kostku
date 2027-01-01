@@ -23,6 +23,28 @@ function kostkuAddMonthsClamped(DateTimeImmutable $date, int $months): DateTimeI
     );
 }
 
+// Tutup kontrak yang tanggal akhirnya telah lewat dan bebaskan kamar.
+$expiredRooms = $pdo->prepare(
+    "SELECT DISTINCT room_id FROM rentals WHERE status='active' AND end_date IS NOT NULL AND end_date < CURDATE()"
+);
+$expiredRooms->execute();
+$roomIds = $expiredRooms->fetchAll(PDO::FETCH_COLUMN);
+$pdo->beginTransaction();
+try {
+    $pdo->exec("UPDATE rentals SET status='ended' WHERE status='active' AND end_date IS NOT NULL AND end_date < CURDATE()");
+    $releaseRoom = $pdo->prepare(
+        "UPDATE rooms SET status='available' WHERE id=? AND status='occupied'
+         AND NOT EXISTS (SELECT 1 FROM rentals WHERE room_id=? AND status='active')"
+    );
+    foreach ($roomIds as $roomId) {
+        $releaseRoom->execute([(int)$roomId,(int)$roomId]);
+    }
+    $pdo->commit();
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    throw $e;
+}
+
 $today = new DateTimeImmutable('today');
 $rentals = $pdo->query(
     "SELECT r.id, r.start_date, r.end_date, r.monthly_price, rm.room_number
@@ -53,6 +75,9 @@ foreach ($rentals as $rental) {
 
         $nextPeriodStart = kostkuAddMonthsClamped($start, ($periodIndex + 1) * 6);
         $periodEnd = $nextPeriodStart->modify('-1 day');
+        if ($contractEnd && $periodEnd > $contractEnd) {
+            break; // Tagihan hanya dibuat untuk periode enam bulan yang seluruhnya tercakup kontrak.
+        }
         $amount = (float)$rental['monthly_price'] * 6;
 
         $insert->execute([
