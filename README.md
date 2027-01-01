@@ -11,7 +11,7 @@ Aplikasi manajemen untuk **satu lokasi kost khusus putri** dengan sistem pembaya
 ## Menjalankan secara lokal dengan XAMPP
 1. Salin/clone repository ini ke `C:\xampp\htdocs\kostku`.
 2. Jalankan Apache dan MySQL dari XAMPP.
-3. Buka phpMyAdmin, lalu impor `database/schema.sql`.
+3. Buka phpMyAdmin, lalu impor `database/schema.sql`. Jika database sudah pernah dibuat sebelum fitur notifikasi ditambahkan, jalankan juga `database/migrations/2027_01_01_create_notifications.sql`.
 4. Periksa `config/database.php`. Default XAMPP: host `127.0.0.1`, database `kostku`, user `root`, password kosong.
 5. Buat akun pemilik pertama melalui Command Prompt:
    `C:\xampp\php\php.exe C:\xampp\htdocs\kostku\scripts\create-owner.php "Nama Pemilik" email@contoh.com 08xxxxxxxxxx`
@@ -29,6 +29,10 @@ Aplikasi manajemen untuk **satu lokasi kost khusus putri** dengan sistem pembaya
 - Pengaturan rekening bank dan nomor kontak melalui dashboard pemilik.
 - Laporan keuangan dengan filter bulanan/tahunan, ringkasan uang masuk dan tagihan belum lunas, serta cetak atau simpan sebagai PDF melalui browser.
 - Upload bukti dibatasi JPG/PNG/WEBP maksimal 2 MB dengan nama file acak.
+- Pusat notifikasi dalam aplikasi untuk tagihan baru, pembayaran yang menunggu verifikasi, serta hasil verifikasi pembayaran; notifikasi dapat ditandai sudah dibaca.
+
+## Notifikasi dalam aplikasi
+Notifikasi muncul di menu **Notifikasi** pada dashboard pemilik dan penyewa. Sistem memberi pemberitahuan saat tagihan enam bulanan dibuat, saat penyewa mengirim konfirmasi pembayaran, dan setelah pemilik menyetujui atau menolak pembayaran. Notifikasi disimpan di database, dapat ditandai dibaca satu per satu atau sekaligus, dan tidak memerlukan layanan pesan eksternal.
 
 ## Pengaturan otomatis tagihan
 Buat tugas harian Windows Task Scheduler untuk menjalankan:
