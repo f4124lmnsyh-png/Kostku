@@ -11,6 +11,8 @@ function create_kostku_backup(PDO $pdo):array{
  $h=fopen($file,'xb');if(!$h)throw new RuntimeException('File backup tidak dapat dibuat.');
  try{
   $tables=$pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+  $order=['users','rooms','rental_applications','rentals','payments','notifications','settings'];
+  usort($tables,static function($a,$b)use($order){$ia=array_search($a,$order,true);$ib=array_search($b,$order,true);$ia=$ia===false?999:$ia;$ib=$ib===false?999:$ib;return $ia<=>$ib;});
   $definitions=[];$safeNames=[];
   foreach($tables as $table){
    $safe=str_replace('`','``',(string)$table);
