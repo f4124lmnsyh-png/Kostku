@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__.'/../includes/bootstrap.php';
-require_once __DIR__.'/../includes/whatsapp.php';
 require_role('tenant');
 $msg='';$err='';
 function kostkuSetting(PDO $pdo,string $key): string {
@@ -58,11 +57,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     if($proofPath!==null){@unlink(__DIR__.'/../'.$proofPath);}
                     $err='Tagihan tidak ditemukan atau sedang diproses.';
                 } else {
-                    $info=$pdo->prepare('SELECT u.name,u.phone,rm.room_number,p.amount FROM payments p JOIN rentals r ON r.id=p.rental_id JOIN users u ON u.id=r.tenant_id JOIN rooms rm ON rm.id=r.room_id WHERE p.id=? AND u.id=?');
-                    $info->execute([$id,$_SESSION['user_id']]);
-                    $paymentInfo=$info->fetch();
-                    $ownerQ=$pdo->prepare("SELECT setting_value FROM settings WHERE setting_key='contact_phone'");$ownerQ->execute();$ownerPhone=(string)($ownerQ->fetchColumn()?:'');
-                    if($ownerPhone!=='' && $paymentInfo){kostkuWhatsAppSend($pdo,$ownerPhone,'owner_new_payment',[$paymentInfo['name'],$paymentInfo['room_number'],number_format((float)$paymentInfo['amount'],0,',','.'),$method==='bank_transfer'?'Transfer bank':'Tunai'],'payment_submitted');}
                     $msg='Konfirmasi pembayaran berhasil dikirim. Pemilik akan memeriksanya.';
                 }
             }
