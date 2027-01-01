@@ -10,13 +10,18 @@ function create_kostku_backup(PDO $pdo):array{
  $file=$dir.DIRECTORY_SEPARATOR.'kostku-'.date('Ymd-His').'-'.bin2hex(random_bytes(3)).'.sql';
  $h=fopen($file,'xb');if(!$h)throw new RuntimeException('File backup tidak dapat dibuat.');
  try{
-  fwrite($h,"-- KOSTKU_BACKUP_V1\n-- Created: ".date(DATE_ATOM)."\nSET FOREIGN_KEY_CHECKS=0;\n");
   $tables=$pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+  $definitions=[];$safeNames=[];
   foreach($tables as $table){
    $safe=str_replace('`','``',(string)$table);
    $meta=$pdo->query("SHOW CREATE TABLE `{$safe}`")->fetch(PDO::FETCH_NUM);
    if(!$meta||empty($meta[1]))continue;
-   fwrite($h,"DROP TABLE IF EXISTS `{$safe}`;\n".$meta[1].";\n");
+   $safeNames[]=$safe;$definitions[]=$meta[1];
+  }
+  fwrite($h,"-- KOSTKU_BACKUP_V1\n-- Created: ".date(DATE_ATOM)."\nSET FOREIGN_KEY_CHECKS=0;\n");
+  foreach($safeNames as $safe)fwrite($h,"DROP TABLE IF EXISTS `{$safe}`;\n");
+  foreach($definitions as $ddl)fwrite($h,$ddl.";\n");
+  foreach($safeNames as $safe){
    foreach($pdo->query("SELECT * FROM `{$safe}`") as $row){
     $values=[];foreach($row as $v)$values[]=$v===null?'NULL':$pdo->quote((string)$v);
     fwrite($h,"INSERT INTO `{$safe}` VALUES (".implode(',',$values).");\n");
