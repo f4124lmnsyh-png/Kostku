@@ -47,7 +47,7 @@ try {
 
 $today = new DateTimeImmutable('today');
 $rentals = $pdo->query(
-    "SELECT r.id, r.start_date, r.end_date, r.monthly_price, rm.room_number
+    "SELECT r.id, r.tenant_id, r.start_date, r.end_date, r.monthly_price, rm.room_number
      FROM rentals r JOIN users u ON u.id=r.tenant_id JOIN rooms rm ON rm.id=r.room_id
      WHERE r.status = 'active' AND r.start_date <= CURDATE()
      ORDER BY r.id"
@@ -87,6 +87,15 @@ foreach ($rentals as $rental) {
             number_format($amount, 2, '.', '')
         ]);
         $created += $insert->rowCount();
+        if ($insert->rowCount() > 0) {
+            create_notification(
+                $pdo,
+                (int)$rental['tenant_id'],
+                'Tagihan sewa baru tersedia',
+                'Tagihan enam bulan untuk kamar ' . $rental['room_number'] . ' sebesar Rp ' . number_format($amount, 0, ',', '.') . ' sudah diterbitkan.',
+                'penyewa/pembayaran.php'
+            );
+        }
         $checked++;
         $periodIndex++;
 
