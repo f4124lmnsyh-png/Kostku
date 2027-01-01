@@ -1,6 +1,6 @@
 # KostKu
 
-Aplikasi manajemen untuk **satu lokasi kost khusus putri**. Tahap pertama menyediakan halaman informasi publik dan formulir pengajuan sewa bulanan.
+Aplikasi manajemen untuk **satu lokasi kost khusus putri** dengan sistem sewa bulanan.
 
 ## Teknologi
 - PHP 8.1+
@@ -11,18 +11,27 @@ Aplikasi manajemen untuk **satu lokasi kost khusus putri**. Tahap pertama menyed
 ## Menjalankan secara lokal dengan XAMPP
 1. Salin/clone repository ini ke `C:\xampp\htdocs\kostku`.
 2. Jalankan Apache dan MySQL dari XAMPP.
-3. Buka phpMyAdmin, lalu impor file `database/schema.sql`.
+3. Buka phpMyAdmin, lalu impor `database/schema.sql`.
 4. Periksa `config/database.php`. Default XAMPP: host `127.0.0.1`, database `kostku`, user `root`, password kosong.
-5. Buka `http://localhost/kostku/`.
+5. Buat akun pemilik pertama melalui Command Prompt:
+   `C:\xampp\php\php.exe C:\xampp\htdocs\kostku\scripts\create-owner.php "Nama Pemilik" email@contoh.com 08xxxxxxxxxx`
+   Masukkan kata sandi saat diminta (minimal 12 karakter).
+6. Buka `http://localhost/kostku/` untuk halaman calon penyewa atau `http://localhost/kostku/login.php` untuk masuk.
 
-## Tahap 1 yang tersedia
-- Halaman publik KostKu dengan informasi kost khusus putri.
-- Daftar kamar yang tersedia dan harga sewa bulanan dari database.
-- Formulir pengajuan sewa yang tersimpan di database.
-- Skema awal untuk akun pemilik/penyewa, kamar, pengajuan, kontrak sewa, pembayaran tunai/transfer, dan pengaturan.
+## Fitur yang tersedia
+### Halaman publik
+- Informasi KostKu khusus putri, kamar tersedia, harga bulanan, dan formulir pengajuan sewa.
+
+### Akun dan dashboard (Tahap 2)
+- Login terpusat untuk pemilik dan penyewa.
+- Password disimpan dengan `password_hash` dan diverifikasi dengan `password_verify`.
+- Session ID diperbarui setelah login; logout memakai POST dan CSRF.
+- Dashboard pemilik: ringkasan kamar, penyewa aktif, pengajuan, dan tagihan.
+- Dashboard penyewa: informasi kontrak aktif dan riwayat pembayaran.
+- Pembuatan pemilik pertama hanya melalui CLI; tidak ada password bawaan atau pendaftaran pemilik publik.
 
 ## Tahap berikutnya
-Autentikasi akun pemilik dan penyewa, dashboard pemilik, pengelolaan kamar dan penyewa, tagihan bulanan, serta verifikasi pembayaran. Belum ada akun bawaan; akun pemilik pertama perlu dibuat melalui prosedur setup yang aman pada tahap autentikasi.
+Pengelolaan kamar, persetujuan pengajuan menjadi kontrak, pembuatan tagihan bulanan, unggah bukti transfer, dan verifikasi pembayaran. Akun penyewa dibuat oleh pemilik saat aktivasi sewa, bukan melalui pendaftaran publik.
 
-## Keamanan
-Jangan unggah kredensial produksi. Sebelum deployment, gunakan HTTPS, kredensial database khusus, validasi upload, backup, dan konfigurasi server yang aman.
+## Keamanan sebelum deployment
+Gunakan HTTPS, kredensial database khusus, backup berkala, validasi upload, dan konfigurasi server produksi yang aman. Jangan unggah kredensial atau kata sandi.
