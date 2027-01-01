@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
-    exit("Akses hanya melalui Command Prompt.\\n");
+    exit("Akses hanya melalui Command Prompt.\n");
 }
 
 function kostkuAddMonthsClamped(DateTimeImmutable $date, int $months): DateTimeImmutable
@@ -72,4 +72,4 @@ foreach ($rentals as $rental) {
     }
 }
 
-echo "Pemeriksaan selesai. Periode diperiksa: {$checked}. Tagihan baru dibuat: {$created}.\\n";
+echo "Pemeriksaan selesai. Periode diperiksa: {$checked}. Tagihan baru dibuat: {$created}.\n";
