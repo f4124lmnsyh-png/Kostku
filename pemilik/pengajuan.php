@@ -3,7 +3,7 @@ require_once __DIR__.'/../includes/bootstrap.php';require_once __DIR__.'/../incl
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!verify_csrf($_POST['csrf_token']??null))$err='Sesi tidak valid.';
  else{$id=(int)($_POST['id']??0);$action=$_POST['action']??'';
-  if($action==='status'&&in_array($_POST['status']??'', ['contacted','rejected'],true)){$q=$pdo->prepare('UPDATE rental_applications SET status=? WHERE id=? AND status IN ("new","contacted")');$q->execute([$_POST['status'],$id]);$msg='Status pengajuan diperbarui.';}
+  if($action==='status'&&in_array($_POST['status']??'', ['contacted','rejected'],true)){$appQ=$pdo->prepare('SELECT applicant_name,phone FROM rental_applications WHERE id=?');$appQ->execute([$id]);$applicant=$appQ->fetch();$q=$pdo->prepare('UPDATE rental_applications SET status=? WHERE id=? AND status IN ("new","contacted")');$q->execute([$_POST['status'],$id]);if($q->rowCount() && $_POST['status']==='rejected' && $applicant){kostkuWhatsAppSend($pdo,$applicant['phone'],'tenant_application_result',[$applicant['applicant_name'],'pilihan Anda','—','Ditolak'],'application_rejected');}$msg='Status pengajuan diperbarui.';}
   if($action==='activate'){
    $password=(string)($_POST['password']??'');$room=(int)($_POST['room_id']??0);$start=$_POST['start_date']??date('Y-m-d');
    if(strlen($password)<12){$err='Kata sandi akun penyewa minimal 12 karakter.';}
